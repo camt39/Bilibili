@@ -1,4 +1,4 @@
-// Bilibili International (biliintl.com) - No Ads & Client VIP Flags
+// Bilibili International (biliintl.com) - Clean Feed, Relates & Client VIP
 // Shadowrocket / Surge (@camtu)
 
 (() => {
@@ -12,14 +12,15 @@
     return $done({});
   }
 
-  // 1. Gắn cờ VIP / Premium phía client (tài khoản & trang Cá nhân)
-  if (
-    url.includes("/user/info") ||
-    url.includes("/account/mine") ||
-    url.includes("/app/mine") ||
-    url.includes("/app/myinfo") ||
-    url.includes("/vip/info")
-  ) {
+  const isAdItem = (item) => {
+    if (!item || typeof item !== "object") return false;
+    if (item.ad_info || item.is_ad || item.banner_item || item.ad_card) return true;
+    const tag = String(item.card_type || item.card_goto || item.style || item.module_type || "");
+    return /(^ad_|_ad$|banner|promo|cm_|sponsor)/i.test(tag);
+  };
+
+  // 1. Tài khoản & Trang cá nhân (/account/myinfo, /account/mine/v2)
+  if (url.includes("/account/myinfo") || url.includes("/account/mine")) {
     if (obj.data) {
       if (obj.data.vip) {
         obj.data.vip.type = 2;
@@ -36,44 +37,32 @@
     }
   }
 
-  // 2. Chặn quảng cáo màn hình chờ (Splash)
-  else if (url.includes("/splash")) {
-    if (obj.data) {
-      if (Array.isArray(obj.data.list)) obj.data.list = [];
-      if (Array.isArray(obj.data.show)) obj.data.show = [];
-      if (Array.isArray(obj.data.items)) obj.data.items = [];
-      obj.data.max_time = 0;
-      obj.data.min_interval = 31536000;
-    }
-  }
-
-  // 3. Chặn thẻ quảng cáo & banner trên Trang chủ (Feed / Home)
-  else if (url.includes("/feed") || url.includes("/home") || url.includes("/tab")) {
+  // 2. Trang chủ & Tab Opus (/feed/home, /opus/home)
+  else if (url.includes("/feed/home") || url.includes("/opus/home")) {
     if (obj.data) {
       if (Array.isArray(obj.data.items)) {
-        obj.data.items = obj.data.items.filter((item) => {
-          if (!item) return false;
-          if (item.ad_info || item.is_ad || item.banner_item) return false;
-          const style = String(item.card_type || item.style || item.module_type || "");
-          if (/ad|banner|promo|cm_/i.test(style)) return false;
-          return true;
-        });
+        obj.data.items = obj.data.items.filter((i) => !isAdItem(i));
       }
       if (Array.isArray(obj.data.cards)) {
-        obj.data.cards = obj.data.cards.filter(
-          (c) => c && !c.ad_info && !c.is_ad && !/ad|banner|promo/i.test(String(c.type || c.card_type || ""))
-        );
+        obj.data.cards = obj.data.cards.filter((i) => !isAdItem(i));
       }
+      delete obj.data.ad_info;
     }
   }
 
-  // 4. Xóa quảng cáo trong trang xem video / tìm kiếm
-  else if (url.includes("/search") || url.includes("/view") || url.includes("/season")) {
+  // 3. Trang xem video & Video đề xuất bên dưới (/view/aggregation, /recommend/relates)
+  else if (url.includes("/view/aggregation") || url.includes("/recommend/relates")) {
     if (obj.data) {
       delete obj.data.ad_info;
       delete obj.data.ads;
       delete obj.data.banner;
       if (Array.isArray(obj.data.ad_list)) obj.data.ad_list = [];
+      if (Array.isArray(obj.data.relates)) {
+        obj.data.relates = obj.data.relates.filter((i) => !isAdItem(i));
+      }
+      if (Array.isArray(obj.data.items)) {
+        obj.data.items = obj.data.items.filter((i) => !isAdItem(i));
+      }
     }
   }
 
