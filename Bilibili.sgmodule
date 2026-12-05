@@ -52,7 +52,7 @@ DOMAIN-SUFFIX,youngle.site,REJECT
 ^https?:\/\/tracking-adx\.biliintl\.com\/ - reject
 
 [Script]
-bili_intl = type=http-response, pattern=^https?:\/\/(app|api)\.biliintl\.com\/intl\/gateway\/v\d+\/(app\/(account\/(myinfo|mine)|feed\/home|opus\/home|view\/aggregation|recommend\/relates|playurl\/player)|ogv\/playurl), requires-body=true, max-size=-1, timeout=60, script-path=https://raw.githubusercontent.com/camt39/Bilibili/main/Bilibili_Camtu.js
+bili_intl = type=http-response, pattern=^https?:\/\/(app|api)\.biliintl\.com\/intl\/gateway\/v\d+\/app\/(account\/(myinfo|mine)|feed\/home|opus\/home|view\/aggregation|recommend\/relates), requires-body=true, max-size=-1, timeout=60, script-path=https://raw.githubusercontent.com/camt39/Bilibili/main/Bilibili_Camtu.js
 
 [MITM]
 hostname = %APPEND%, app.biliintl.com, api.biliintl.com, grpc.biliintl.com, tracking-adx.biliintl.com
