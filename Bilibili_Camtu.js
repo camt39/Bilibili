@@ -1,4 +1,4 @@
-// Bilibili International (biliintl.com) - Clean Feed, Relates & Client VIP
+// Bilibili International (biliintl.com) - No Ads + Unlock Client PlayURL VIP Flags
 // Shadowrocket / Surge (@camtu)
 
 (() => {
@@ -19,7 +19,7 @@
     return /(^ad_|_ad$|banner|promo|cm_|sponsor)/i.test(tag);
   };
 
-  // 1. Tài khoản & Trang cá nhân (/account/myinfo, /account/mine/v2)
+  // 1. Tài khoản & Trang cá nhân
   if (url.includes("/account/myinfo") || url.includes("/account/mine")) {
     if (obj.data) {
       if (obj.data.vip) {
@@ -37,7 +37,29 @@
     }
   }
 
-  // 2. Trang chủ & Tab Opus (/feed/home, /opus/home)
+  // 2. Gỡ cờ khóa VIP ở danh sách độ phân giải video (/playurl/player & /ogv/playurl)
+  else if (url.includes("/playurl")) {
+    const play = obj.data && (obj.data.playurl || obj.data);
+    if (play) {
+      if ("vip_status" in play) play.vip_status = 1;
+      if ("vip_type" in play) play.vip_type = 2;
+      if ("is_preview" in play) play.is_preview = 0;
+
+      if (Array.isArray(play.stream_list)) {
+        for (const s of play.stream_list) {
+          if (s && s.stream_info) {
+            s.stream_info.need_vip = false;
+            s.stream_info.need_login = false;
+            if ("display_desc" in s.stream_info && typeof s.stream_info.display_desc === "string") {
+              s.stream_info.display_desc = s.stream_info.display_desc.replace(/\s*VIP/gi, "");
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // 3. Trang chủ & Tab Opus
   else if (url.includes("/feed/home") || url.includes("/opus/home")) {
     if (obj.data) {
       if (Array.isArray(obj.data.items)) {
@@ -50,7 +72,7 @@
     }
   }
 
-  // 3. Trang xem video & Video đề xuất bên dưới (/view/aggregation, /recommend/relates)
+  // 4. Trang xem video & Video đề xuất
   else if (url.includes("/view/aggregation") || url.includes("/recommend/relates")) {
     if (obj.data) {
       delete obj.data.ad_info;
