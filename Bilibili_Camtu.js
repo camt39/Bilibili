@@ -1,4 +1,4 @@
-// Bilibili International (biliintl.com) - No Ads + Unlock Client PlayURL VIP Flags
+// Bilibili International (biliintl.com) - Clean No Ads
 // Shadowrocket / Surge (@camtu)
 
 (() => {
@@ -19,60 +19,25 @@
     return /(^ad_|_ad$|banner|promo|cm_|sponsor)/i.test(tag);
   };
 
-  // 1. Tài khoản & Trang cá nhân
   if (url.includes("/account/myinfo") || url.includes("/account/mine")) {
     if (obj.data) {
-      if (obj.data.vip) {
-        obj.data.vip.type = 2;
-        obj.data.vip.status = 1;
-        obj.data.vip.due_date = 4102444800000;
-        obj.data.vip.vip_pay_type = 1;
-      }
-      if ("vip_type" in obj.data) obj.data.vip_type = 2;
-      if ("vip_status" in obj.data) obj.data.vip_status = 1;
-      if ("is_vip" in obj.data) obj.data.is_vip = true;
-      if ("is_premium" in obj.data) obj.data.is_premium = true;
       delete obj.data.vip_banner;
       delete obj.data.vip_section;
     }
-  }
-
-  // 2. Gỡ cờ khóa VIP ở danh sách độ phân giải video (/playurl/player & /ogv/playurl)
-  else if (url.includes("/playurl")) {
-    const raw = JSON.stringify(obj.data || obj).slice(0, 900);
-    $httpClient.get(
-      { url: "https://camtu-photobooth.nlctu9305.workers.dev/bili/playurl/" + encodeURIComponent(raw) },
-      () => $done({})
-    );
-    return;
-  }
-
-  // 3. Trang chủ & Tab Opus
-  else if (url.includes("/feed/home") || url.includes("/opus/home")) {
+  } else if (url.includes("/feed/home") || url.includes("/opus/home")) {
     if (obj.data) {
-      if (Array.isArray(obj.data.items)) {
-        obj.data.items = obj.data.items.filter((i) => !isAdItem(i));
-      }
-      if (Array.isArray(obj.data.cards)) {
-        obj.data.cards = obj.data.cards.filter((i) => !isAdItem(i));
-      }
+      if (Array.isArray(obj.data.items)) obj.data.items = obj.data.items.filter((i) => !isAdItem(i));
+      if (Array.isArray(obj.data.cards)) obj.data.cards = obj.data.cards.filter((i) => !isAdItem(i));
       delete obj.data.ad_info;
     }
-  }
-
-  // 4. Trang xem video & Video đề xuất
-  else if (url.includes("/view/aggregation") || url.includes("/recommend/relates")) {
+  } else if (url.includes("/view/aggregation") || url.includes("/recommend/relates")) {
     if (obj.data) {
       delete obj.data.ad_info;
       delete obj.data.ads;
       delete obj.data.banner;
       if (Array.isArray(obj.data.ad_list)) obj.data.ad_list = [];
-      if (Array.isArray(obj.data.relates)) {
-        obj.data.relates = obj.data.relates.filter((i) => !isAdItem(i));
-      }
-      if (Array.isArray(obj.data.items)) {
-        obj.data.items = obj.data.items.filter((i) => !isAdItem(i));
-      }
+      if (Array.isArray(obj.data.relates)) obj.data.relates = obj.data.relates.filter((i) => !isAdItem(i));
+      if (Array.isArray(obj.data.items)) obj.data.items = obj.data.items.filter((i) => !isAdItem(i));
     }
   }
 
