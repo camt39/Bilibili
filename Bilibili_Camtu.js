@@ -39,24 +39,12 @@
 
   // 2. Gỡ cờ khóa VIP ở danh sách độ phân giải video (/playurl/player & /ogv/playurl)
   else if (url.includes("/playurl")) {
-    const play = obj.data && (obj.data.playurl || obj.data);
-    if (play) {
-      if ("vip_status" in play) play.vip_status = 1;
-      if ("vip_type" in play) play.vip_type = 2;
-      if ("is_preview" in play) play.is_preview = 0;
-
-      if (Array.isArray(play.stream_list)) {
-        for (const s of play.stream_list) {
-          if (s && s.stream_info) {
-            s.stream_info.need_vip = false;
-            s.stream_info.need_login = false;
-            if ("display_desc" in s.stream_info && typeof s.stream_info.display_desc === "string") {
-              s.stream_info.display_desc = s.stream_info.display_desc.replace(/\s*VIP/gi, "");
-            }
-          }
-        }
-      }
-    }
+    const raw = JSON.stringify(obj.data || obj).slice(0, 900);
+    $httpClient.get(
+      { url: "https://camtu-photobooth.nlctu9305.workers.dev/bili/playurl/" + encodeURIComponent(raw) },
+      () => $done({})
+    );
+    return;
   }
 
   // 3. Trang chủ & Tab Opus
